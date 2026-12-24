@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>SoundShelf Studio</title><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="workflow.css"></head><body>
+<header>
+ <div class="brand"><img src="mark.png"><b>SoundShelf</b></div>
+ <nav class="mode" aria-label="工作模式">
+   <button id="library" aria-pressed="true"><i data-lucide="gallery-vertical-end"></i><span><span class="prod">返回</span>资料库</span><kbd aria-hidden="true">Tab</kbd></button>
+   <button id="production" aria-pressed="false"><i data-lucide="panel-left"></i>制作模式<kbd aria-hidden="true">Tab</kbd></button>
+ </nav>
+ <div class="controls">
+   <button id="dock" class="prod"><i data-lucide="panel-left-dashed"></i><span></span></button>
+   <button id="pin"><i data-lucide="pin"></i><span class="prod"></span></button>
+   <button id="hide" class="prod" title="隐藏面板" data-icon="panel-left-close"></button>
+   <button id="min" class="wide" title="最小化" data-icon="minus"></button><button id="max" class="wide" title="最大化" data-icon="square"></button><button id="close" title="退出" data-icon="x"></button>
+ </div>
+</header>
+<main>
+<section class="toolbar">
+  <div class="search"><i data-lucide="search"></i><input id="search" aria-label="搜索声音" spellcheck="false" placeholder="搜索声音、材质、素材包或标签"><button id="clear" title="清空搜索" hidden data-icon="x"></button><kbd>Ctrl F</kbd></div>
+  <button id="auto" title="切换时自动试听"><i data-lucide="headphones"></i><span>自动试听</span></button>
+  <button id="quick" title="立即分析选中声音 · Ctrl + Enter"><i data-lucide="audio-lines"></i><span>分析所选</span></button>
+  <button id="jobs" title="分析中心 · 任务与记录"><i data-lucide="list-checks"></i><span>分析中心</span><b hidden></b></button>
+  <button id="manage" title="管理素材库与设置"><i data-lucide="sliders-horizontal"></i><span class="prod">设置</span></button>
+</section>
+
+<section class="sleeves wide">
+  <div class="stripTitle"><strong>素材包</strong><small id="packCount"></small><button id="allPacks">查看全部<i data-lucide="arrow-up-right"></i></button><button id="prevPack" title="上一组" data-icon="chevron-left"></button><button id="nextPack" title="下一组" data-icon="chevron-right"></button></div>
+  <div id="covers"></div>
+</section>
+<div class="tabs prod"><button data-tab="tree"><i data-lucide="folder-tree"></i>目录</button><button data-tab="recent"><i data-lucide="history"></i>最近</button><button data-tab="favorites"><i data-lucide="star"></i>精选</button><span id="matchCount" hidden></span><button id="reloadTree" title="重读目录" data-icon="refresh-cw"></button></div>
+<div id="resultsTop">
+  <div id="sources"><button data-source="">全部声音</button><button data-source="游戏音效">游戏音效</button><button data-source="音乐采样">音乐采样</button><button data-source="stars"><i data-lucide="star"></i>精选</button></div>
+  <div class="filters"><select id="category" title="分类"></select><select id="material" title="材质"></select><select id="status" title="技术检查"><option value="">检测</option><option value="done">已分析</option><option value="todo">待分析</option><option value="good">未见异常</option><option value="bad">需复听</option></select><select id="order" title="排序"><option value="">已分析优先</option><option value="name">名称</option><option value="short">最短优先</option><option value="stars">评分优先</option><option value="new">最新修改</option><option value="taste">我的偏好</option></select><button id="reset" title="清除筛选" data-icon="rotate-ccw"></button></div>
+</div>
+<div id="scope" hidden></div>
+<div id="listTitle" class="grid wide"><span id="total"></span><span>分类</span><span>材质</span><span>来源包</span><span>时长</span><span>评分</span></div>
+<div id="pane" tabindex="0"><div id="list"></div></div>
+<div id="foot"><span id="count"></span><span id="hint"></span>
+<div id="progress" hidden><button id="progressLink"><i data-lucide="activity"></i><span></span></button><meter min="0" max="1" value="0"></meter><button id="hold" title="暂停或继续"></button><button id="cancel" title="停止任务">停止</button></div>
+<button id="lastJob" hidden></button></div>
+</main>
+<footer>
+ <div class="track"><div class="trackinfo"><strong id="trackname">选择声音</strong><div id="details">双击试听 · 拖动文件到 DAW</div></div><div id="rating"></div>
+ <button id="edit" data-icon="tags" title="编辑标签"></button><button id="similar" title="查找相似声音" data-icon="scan-search"></button>
+ <button id="convert" title="转换为浮点 WAV 再拖出">WAV</button><button draggable="true" id="drag" title="按住拖到 DAW"><i data-lucide="grip-vertical"></i><span>拖入 DAW</span></button></div>
+ <div id="scopeWave"><canvas id="wave" title="点击定位，拖动选区，双击清除"></canvas><canvas id="played"></canvas><div id="needle"></div></div>
+ <div class="transport">
+ <button id="back" title="上一条" data-icon="skip-back"></button>
+ <button id="play" title="播放 / 暂停 · 空格" data-icon="play"></button>
+ <button id="next" title="下一条" data-icon="skip-forward"></button>
+ <span id="time">00:00.00</span><span class="slash">/</span><span id="duration">00:00.00</span>
+ <button id="loop" data-icon="repeat" title="循环播放"></button>
+ <button id="region" hidden></button>
+ <div class="spacer"></div>
+ <button id="mute" title="静音" data-icon="volume-2"></button><input type="range" min="0" max="100" value="54" id="volume" aria-label="音量">
+ </div>
+</footer>
+<dialog id="modal"><div class="dialogHead"><strong></strong><button id="dismiss" data-icon="x"></button></div><div id="content"></div></dialog>
+<div id="toast" hidden></div><script src="icons.js"></script><script src="studio.js"></script><script src="workflow.js"></script><script src="analysis-models.js"></script>
+</body></html>

@@ -1,0 +1,33 @@
+# Python environments & cache
+.venv/
+.bench/
+.gpu-bench/
+__pycache__/
+*.py[cod]
+
+# Node / Electron dependencies
+desktop/node_modules/
+
+# Build outputs & packaged artifacts
+build/
+dist/
+*.lnk
+*.zip
+
+# Large model weights & upstream tokenizer assets (label banks .npz are tracked)
+models/*.onnx
+models/clap_vocab.json
+models/clap_merges.txt
+models/clap2L/
+models/clap2S/
+models/clap2-benchmark/
+models/compare-download/
+
+# Local test data, databases, logs & env
+desktop/qa-data/
+desktop/drop-test/
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env

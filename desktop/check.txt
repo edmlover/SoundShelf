@@ -1,0 +1,22 @@
+"Library" [65181,1002,"12. Fire Ignite -  Two Wooden Matches Striking Simultaneously.flac",false]
+"Mode switch" "library" [1270,850] [["library","true","资料库",true],["production","false","制作模式\nTab",true]]
+"Motion" {"display":{"hz":240,"p95ms":4.3,"maxMs":4.6},"playhead":{"hz":240,"p95ms":4.3,"maxMs":4.6}}
+"Right click one action, scroll unchanged" 4789.33349609375 4789.33349609375 "撞击"
+"Full library preflight" "全库待分析 · 64,178 条\n约 2.2 小时–10.7 小时\n模型已就绪 · 64,178 条时长未知\n开始全库分析"
+"History filter, retry and playback OK"
+"Cap at 60 and 120 Hz" [60,120]
+"Playback while processing" {"hz":201,"p95":8.399999999999636,"max":16.700000000000728}
+"Pause and resume" [14,0,"done"]
+"Search" [285,100]
+"Clip ready" "<WORKSPACE>\\desktop\\qa-data\\Clips\\Destr Glass Crash Smash 22_10a4eead5dc9.wav"
+"Mode switch" "production" [374,1019] [["library","false","返回资料库\nTab",true],["production","true","制作模式",true]]
+"Production" {"x":0,"y":0,"width":376,"height":1019} ["production",0]
+"Read dir" 3 "0.2"
+"Restored after canceled drag"
+"Favorites after rating" 1
+"Mode switch" "production" [310,710] [["library","false","返回资料库\nTab",true],["production","true","制作模式",true]]
+"Floating" {"x":658,"y":130,"width":393,"height":761}
+"Hover reveal OK"
+"Mode switch" "library" [1270,850] [["library","true","资料库",true],["production","false","制作模式\nTab",true]]
+"Mode switch" "production" [393,761] [["library","false","返回资料库\nTab",true],["production","true","制作模式",true]]
+"QA FAIL" "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(await js(\"document.body.scrollWidth<=innerWidth&&pane.clientHeight>=75\"))\n" "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(await js(\"document.body.scrollWidth<=innerWidth&&pane.clientHeight>=75\"))\n\n    at checkMode (<WORKSPACE>\\dist\\SoundShelf Preview\\resources\\app\\qa.js:30:11)\n    at async module.exports (<WORKSPACE>\\dist\\SoundShelf Preview\\resources\\app\\qa.js:227:4)"

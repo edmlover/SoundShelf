@@ -1,0 +1,154 @@
+#scopeWave{position:relative;flex:none;height:clamp(70px,10vh,120px);margin:10px 0 8px;contain:strict}
+.production #scopeWave{height:63px;margin:8px 0}
+#scopeWave canvas{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#played,#needle{pointer-events:none}
+#played{will-change:clip-path}
+#needle{position:absolute;top:0;bottom:0;width:1px;background:#fff;box-shadow:0 0 5px #ffc09088;will-change:transform}
+.file svg.checked{color:#409579}
+button:disabled{cursor:default;opacity:.48}
+.toolbar #jobs{position:relative}
+#jobs b{position:absolute;top:-5px;right:-4px;background:var(--active);color:white;font:10px Plex;border-radius:20px;min-width:16px;padding:2px 3px}
+#foot{height:32px;flex:none}
+#foot:has(#progress:not([hidden])) #hint,#foot:has(#lastJob:not([hidden])) #hint{display:none}
+#progress{gap:6px;min-width:0;flex:1;justify-content:end}
+#progress svg{animation:none}
+#progress button{flex:none;padding:0 8px}
+#progress #progressLink{flex:0 1 auto;min-width:0}
+#progress meter{width:15%;height:10px}
+meter::-webkit-meter-optimum-value{background:var(--active)}
+#lastJob{display:block;padding:0 6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%;color:var(--accent);height:25px}
+.production #foot:has(button#lastJob:not([hidden])) #count,.production #foot:has(#progress:not([hidden])) #count,.production #progress meter{display:none}
+.production #lastJob{max-width:100%}
+.production #progress{gap:3px}
+.production #progress button{padding:0 6px}
+.production #progress #progressLink{flex:1}
+.compact .row{height:31px}.compact .branch{height:25px}.plain #covers{display:none}
+dialog.workflow{width:min(690px,95vw);padding:21px 23px;--hover:#ecece9}
+dialog.options{width:min(612px,95vw)}
+.workflow .dialogHead{margin-bottom:14px}
+.workflow .dialogHead strong{font-size:18px}
+.workflow #content{gap:11px;max-height:calc(88vh - 98px)}
+.workflow #content>*{flex-shrink:0;min-width:0}
+.actions,.taskLine,.logTools,.record,.logFilters,.settingTabs{display:flex;align-items:center;gap:7px}
+.actions{flex-wrap:wrap}
+.actions button,.taskLine button{background:#eaeae6;font-size:12px}
+.actions button:hover,.taskLine button:hover{background:#dddcd7}
+#content .primary:hover{background:#3c3d43}
+.workflow small,.record time{color:var(--muted);font-size:11px}
+.workflow button:focus-visible,#content :is(input,select):focus-visible{outline:2px solid #fa754f;outline-offset:-2px}
+#params,.logTools label,.taskLine b,.presets small,#defaultSettings{margin-right:auto}
+#params,.logTools label{margin-left:auto!important;margin-right:0}
+#running{max-height:24vh;overflow:auto;border-radius:9px;background:#24242b;color:white}
+#running>div{padding:12px 15px;border-bottom:1px solid #ffffff14}
+#running small{color:#e2e1df;font:11px Plex,"Microsoft YaHei UI"}
+.taskLine b,.taskName,.record b,.record small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.taskLine button{background:#ffffff16;height:25px}
+.taskLine button:hover{background:#ffffff26}
+.taskName{margin:3px 0 7px;color:#d2d2d6;font-size:12px}
+.bar{height:4px;border-radius:4px;background:#ffffff24;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:#ff845e;transition:width .18s ease-out}
+.logTools{border-top:1px solid var(--line);padding-top:12px}
+#content input[type=checkbox]{width:15px;height:15px;vertical-align:middle;accent-color:#ef613e;margin:0;cursor:pointer}
+#content .logFilters>*{flex:1;min-width:0;height:36px;font-size:12px}
+#content .logFilters select{flex:1.2}
+#content #logs,#content #settingPane{overflow:auto;flex:1 1 auto;min-height:min(130px,30vh)}
+#logs{max-height:38vh}
+.record{border-top:1px solid var(--line);padding:4px 0}
+.record button:first-child{flex:1;min-width:0;justify-content:start;gap:12px;text-align:left;height:50px;padding:0 6px}
+.record button span{min-width:0}
+.record button:first-child svg{color:#ed653d;width:15px}
+.record b{margin-bottom:4px;font-size:12px}
+.record time{font:11px Plex}
+.pages{justify-content:center}
+.none{text-align:center;padding:36px 0}
+.settingTabs{display:grid;grid-template-columns:repeat(4,1fr);background:#eaeae5;border-radius:9px;padding:4px;gap:3px}
+.settingTabs button{padding:0;font-size:13px}
+.selectedTab{background:white;box-shadow:0 1px 3px #2221;font-weight:600}
+.presets button{font-size:11px;height:26px;padding:0 8px}
+#content label.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,44%);gap:12px;align-items:center;min-height:48px;padding:7px 0;border-top:1px solid var(--line);margin:0;color:var(--ink);cursor:pointer;font-size:13px}
+.field small{display:block;margin-top:3px;line-height:1.45}
+#content .field select{font-size:12px;min-width:0;padding:7px;text-overflow:ellipsis}
+#content .field input{justify-self:end;margin-right:5px}
+#settingPane p{margin:9px 0}
+#settingNote:empty{display:none}
+.bottom{padding-top:10px;border-top:1px solid var(--line)}
+#defaultSettings{background:transparent;color:var(--muted)}
+@media(max-height:590px){.production #scopeWave{height:40px;margin:5px 0}.production footer{padding:7px 10px}.production #foot{height:24px;min-height:24px}}
+@media(max-width:540px){
+ dialog.workflow{padding:12px}.workflow #content{gap:8px;max-height:calc(89vh - 71px)}
+ .workflow .dialogHead{margin-bottom:8px}
+ .settingTabs button,.actions button{font-size:11px;padding:0 5px}
+ .settingTabs{grid-template-columns:repeat(2,1fr)}
+ .settingTabs button{height:27px}
+ .presets small{display:none}
+ .actions{gap:4px}
+ #params{margin:0!important}
+ #content label.field{font-size:12px;gap:5px;grid-template-columns:minmax(0,1fr) minmax(90px,48%)}
+ #content .field select{padding:6px 2px;font-size:11px}
+ .record time{max-width:55px;font-size:10px}
+ .record button{padding:0 3px}
+ .record button:first-child{gap:4px}
+ .logFilters{flex-direction:column;align-items:stretch}
+ .logFilters>*{flex:none!important}
+ #content #logs{min-height:125px}
+}
+@keyframes enterDialog{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){body:not(.still) dialog[open]{animation:enterDialog .13s ease-out}body:not(.still) .row{transition:background .09s}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.still *{transition:none!important;animation:none!important}
+.gainField{display:flex;align-items:center;gap:6px}
+.gainField output{min-width:35px;text-align:right;font:12px Plex}
+#content .gainField input{flex:1;width:0;min-width:0;padding:0;accent-color:#ef623d}
+#content .record button:first-child{height:auto;min-height:50px}
+.record small{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+@media(max-width:540px){
+ .record{display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:2px 4px;padding:8px 0}
+ .record time{grid-row:2;grid-column:1;max-width:none;padding-left:22px}
+ .record button:first-child{text-align:left;padding:0 2px}
+ .record b{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+ .record button:last-child{grid-row:1;grid-column:2}
+}
+.dark dialog{color-scheme:dark;--ink:#f3f3f3;--muted:#abaeb8;--hover:#393b43;--line:#40414a;--paper:#202126;color:var(--ink);background:#27282e;border-color:var(--line)}
+.dark #content :is(select,input:not([type=range])){background:#1e1f24;border-color:#40414a}
+.dark #content :is(p,label){color:#c6c7cf}
+.dark #content .field{color:var(--ink)}
+.dark :is(.actions button,.settingTabs){background:#35363e;color:#efeff2}
+.dark .settingTabs button{color:#d2d3dc}
+.dark .settingTabs .selectedTab,.dark .actions button:hover{background:#494b56;color:white}
+.dark #content .primary{background:#ff8056;color:#1c1c22}
+.dark #running{background:#18191d}
+.dark #defaultSettings{background:none}
+.dark #content :is(.warn,#settingNote){color:#ff946f}
+.analysisPlan{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--paper)}
+.analysisPlan .actions{justify-content:space-between}
+.analysisPlan #planModel{background:var(--select);color:var(--accent);font-weight:700}
+.analysisPlan #planModel svg:last-child{width:12px}
+#planEstimate{min-height:44px;margin-top:10px;display:grid;align-items:center;gap:5px}
+.planTime{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.planTime span,#planEstimate>span{color:var(--muted);font-size:12px}
+.planTime strong{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#planEstimate button{justify-self:start;padding:0 12px;font-size:12px}
+#jobInfo:empty{display:none}
+.modelRuntime{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--paper);align-items:center}
+.modelRuntime strong,.modelRuntime small{display:block}
+.modelRuntime strong{overflow-wrap:anywhere;margin-top:3px}
+#runtimeNote,.computeSetting{grid-column:1/-1}
+#content .computeSetting{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px}
+#content #computeChoice{width:min(48%,210px);padding:6px}
+.modelLibraryActions{justify-content:space-between}
+#modelList{min-height:0}
+.modelRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:10px 11px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px}
+.modelRow.currentModel{border-color:var(--active);background:var(--select)}
+.modelRowInfo{display:grid;gap:3px}
+.modelRow button,.modelRuntime button{background:var(--hover);font-size:12px;height:29px}
+.modelRow button:disabled{color:var(--accent);opacity:1;background:transparent}
+.modelTransfer,.modelError{grid-column:1/-1}
+.modelTransfer{display:flex;align-items:center;gap:10px}
+.modelTransfer progress{width:100%;height:7px;accent-color:var(--active);min-width:30px}
+.modelTransfer small{white-space:nowrap}
+.modelRow .modelError{color:var(--accent);overflow-wrap:anywhere}
+@media(max-width:540px){
+ .analysisPlan,.modelRuntime{padding:8px}
+ .planTime strong{font-size:13px;white-space:normal;text-align:right}
+ .modelRow{padding:8px}
+}
