@@ -4,7 +4,7 @@
 
 **[下载 Windows x64 便携包](https://github.com/edmlover/SoundShelf/releases/download/v0.9.0/SoundShelf-Studio-0.9.0-Windows-x64.zip)**　·　[使用手册](STUDIO.md)　·　[DAW 工作流](DAW_WORKFLOW.md)　·　[更新记录](CHANGELOG.md)
 
-> **v0.9.0 公开测试版** 发布于历史标签 v1.0.0 之后。项目仍在测试期，后续按 0.x 递增。请从 [最新 Release](https://github.com/edmlover/SoundShelf/releases/latest) 手动下载更新。
+> **v0.9.0 公开测试版**　后续按 0.x 递增。请从 [最新 Release](https://github.com/edmlover/SoundShelf/releases/latest) 手动下载更新。
 
 ![资料库中的节奏、调性、采样类型与波形](desktop/musicLibrary.png)
 
