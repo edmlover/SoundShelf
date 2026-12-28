@@ -4,6 +4,9 @@
 #played,#needle{pointer-events:none}
 #played{will-change:clip-path}
 #needle{position:absolute;top:0;bottom:0;width:1px;background:#fff;box-shadow:0 0 5px #ffc09088;will-change:transform}
+#waveCursor{position:absolute;inset:0 auto 0 0;width:1px;background:#ffffff66;pointer-events:none}
+#waveCursor span{position:absolute;top:14px;left:4px;color:#fff;background:#11121be6;padding:3px 6px;font:10px Plex,'Microsoft YaHei UI';line-height:14px;border:1px solid #ffffff28;border-radius:4px;white-space:nowrap}
+#waveCursor.right span{left:auto;right:4px}
 .file svg.checked{color:#409579}
 button:disabled{cursor:default;opacity:.48}
 .toolbar #jobs{position:relative}
@@ -61,7 +64,7 @@ dialog.options{width:min(612px,95vw)}
 .record time{font:11px Plex}
 .pages{justify-content:center}
 .none{text-align:center;padding:36px 0}
-.settingTabs{display:grid;grid-template-columns:repeat(4,1fr);background:#eaeae5;border-radius:9px;padding:4px;gap:3px}
+.settingTabs{display:grid;grid-template-columns:repeat(5,1fr);background:#eaeae5;border-radius:9px;padding:4px;gap:3px}
 .settingTabs button{padding:0;font-size:13px}
 .selectedTab{background:white;box-shadow:0 1px 3px #2221;font-weight:600}
 .presets button{font-size:11px;height:26px;padding:0 8px}
@@ -78,7 +81,7 @@ dialog.options{width:min(612px,95vw)}
  dialog.workflow{padding:12px}.workflow #content{gap:8px;max-height:calc(89vh - 71px)}
  .workflow .dialogHead{margin-bottom:8px}
  .settingTabs button,.actions button{font-size:11px;padding:0 5px}
- .settingTabs{grid-template-columns:repeat(2,1fr)}
+ .settingTabs{grid-template-columns:repeat(3,1fr)}
  .settingTabs button{height:27px}
  .presets small{display:none}
  .actions{gap:4px}
@@ -152,3 +155,21 @@ dialog.options{width:min(612px,95vw)}
  .planTime strong{font-size:13px;white-space:normal;text-align:right}
  .modelRow{padding:8px}
 }
+.controls :is(#basket,#findNow){font-size:12px;gap:5px;font-weight:600;color:var(--ink)}
+#basket b{font-weight:600}
+#basket span{font:11px Plex;min-width:17px;padding:2px 4px;border-radius:5px;background:var(--hover)}
+#basket.on span{background:var(--select);color:var(--accent)}
+#basket{margin-right:7px}
+.production #basket{margin:0;padding-inline:4px;gap:3px}
+.production #findNow{padding-inline:5px}
+.production #basket span{font-size:10px;padding:2px}
+@media(max-width:1070px){.controls #findNow span,.controls #basket b{display:none}}
+@media(max-width:407px){
+ .production .brand b{display:none}
+ .production .controls{gap:0}
+}
+@media(max-width:331px){
+ .production .controls button{padding-inline:4px;gap:3px}
+ .production .controls #dock svg{display:none}
+}
+@media(max-height:530px){dialog.options .presets{display:none}.options #content #settingPane{min-height:60px}}

@@ -1,0 +1,36 @@
+#sources #forYou,.tabs #forYouMini{color:var(--accent)}
+#reactions,.technicalIcon{display:inline-flex;align-items:center;flex:none}
+.file .technicalIcon{cursor:help}
+.track #qualityNow{color:#cbd0db;background:#282a31;gap:5px;font-size:12px;padding:0 8px}
+#qualityNow[data-grade=clean]{color:#92dfc0}
+#qualityNow:is([data-grade=risk],[data-grade=review]){color:#ffbc7f}
+#reactions button{width:28px;color:#afb0bd}
+#reactions #voteUp[aria-pressed=true],.file svg.likedMark{color:#ff8b94;fill:currentColor}
+#reactions #voteDown[aria-pressed=true],.file svg.mutedMark{color:#a6bcff;fill:#789aff33}
+#reactions button:hover,#qualityNow:hover{background:#414451;color:white}
+#batchQuality{display:flex;flex-direction:column;gap:9px;min-height:0}
+#batchProgress{accent-color:var(--active);width:100%}
+#batchResults{max-height:48vh;min-height:0;overflow:auto}
+#batchResults button{font-size:12px;width:100%;justify-content:space-between}
+#batchResults button span,#batchResults small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#batchResults small{max-width:49%;flex:none;color:var(--muted)}
+#batchStop,#preferenceOptions{background:var(--select);color:var(--accent);flex:none}
+#preferenceOptions{margin-top:8px}
+@media(max-width:1020px){#sources{gap:9px}#sources button{font-size:13px}.track{gap:5px}}
+@media(max-width:945px){#sources #forYou svg,#sources [data-source=stars] svg{display:none}#sources button{font-size:12px}.filters select{max-width:88px}}
+.production .track #qualityNow{padding:0;width:23px}
+.production .track #qualityNow span{display:none}
+.production #reactions button{width:23px}
+.production #matchCount{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:425px){.production .tabs{gap:10px}.production .tabs button{gap:3px}}
+@media(max-width:367px){
+ .production .track{gap:1px}
+ .production .track #rating button{width:15px}
+ .production .track button[data-icon],.production .track #qualityNow,.production #reactions button{width:20px}
+ .production .track svg{width:14px}
+ .production #drag{font-size:10px;padding-inline:4px}
+ .production #convert{padding:0 3px}
+ .production .tabs{gap:9px}
+ .production .tabs button{font-size:11px}
+ .production .tabs:has(#matchCount:not([hidden])) [data-tab] svg{display:none}
+}

@@ -1,12 +1,21 @@
 'use strict'
-const defaults={theme:'dark',fps:0,latency:60,device:null,barWidth:0,wavePower:.72,recents:100,searchDelay:130,compact:false,covers:true,motion:true,profile:'first',threads:4,caution:1}
+const localKeys={modeKey:'Tab',focusKey:'Ctrl+F',addKey:'Ctrl+B',basketKey:'Ctrl+Shift+B',analyzeKey:'Ctrl+Enter'}
+const defaults={...localKeys,theme:'dark',fps:0,latency:60,device:null,barWidth:0,wavePower:.72,recents:100,searchDelay:130,compact:false,covers:true,motion:true,profile:'first',threads:4,caution:1}
+defaults.waveCache=96
+defaults.panelThreads=0
 let opt={...defaults,...get('workflow',{})}
+const modelThreads=()=>pro&&opt.panelThreads?Math.min(opt.threads,opt.panelThreads):opt.threads
 loop=get('loop',false)
+function shareFinderOptions(){
+ call('finderOptions',{theme:document.body.classList.contains('dark')?'dark':'light',gain,device:opt.device,latency:opt.latency})
+}
 function applyTheme(){
  document.body.classList.toggle('dark',opt.theme==='dark'||(opt.theme==='classic'&&pro))
+ shareFinderOptions()
 }
 function applyOptions(){
  applyTheme()
+ call('waveCache',{limit:opt.waveCache})
  document.body.classList.toggle('compact',opt.compact)
  document.body.classList.toggle('plain',!opt.covers)
  document.body.classList.toggle('still',!opt.motion)
@@ -28,7 +37,7 @@ const dateLabel=n=>new Date(n*1000).toLocaleString('zh-CN',{month:'2-digit',day:
 let latest=null,historyTimer,historySeq=0
 function syncQuick(){
  $('#quick').disabled=!selected.size
- $('#quick').title=(selected.size===1?'分析 '+attr([...selected][0]):'分析所选 '+selected.size+' 条')+' · '+modelLabel(modelState.model)+' · Ctrl + Enter'
+ $('#quick').title=(selected.size===1?'分析 '+attr([...selected][0]):'分析所选 '+selected.size+' 条')+' · '+modelLabel(modelState.model)+' · '+opt.analyzeKey
  $('#quick span').textContent=selected.size>1?'分析 '+num(selected.size)+' 条':'分析所选'
 }
 function footerJobs(){
@@ -74,10 +83,10 @@ function taskEvent(m){
    if(i>=0){
      Object.assign(paths[i],r)
      const el=list.querySelector(`.row[data-file="${i}"]`)
-     if(el)el.outerHTML=fileRow(r,i)
+     if(el)el.outerHTML=fileRow(paths[i],i)
    }
    if(current?.path===r.path){mergeRow(current,r);track()}
-   if(!pro)$('#count').textContent=`${num(total)} 条声音　·　已分析 ${num(meta.done)} / ${num(meta.total)}`
+   if(!pro)$('#count').textContent=`${num(total)} 条声音　·　CLAP ${num(meta.done)} / ${num(meta.total)}`
  }
  footerJobs()
  if(modal.open&&$('#running')&&m.event!=='progress'&&!historyTimer){
@@ -95,7 +104,7 @@ async function run(p){
  if(!inCenter&&modal.open)dismiss()
  if(inCenter&&p.type==='analyze'&&modelState.model!=='clap')$('#jobInfo').textContent='正在检查本地模型…'
  try{
-   const v=await call('job',{...p,threads:opt.threads,profile:currentProfile(),caution:opt.caution})
+   const v=await call('job',{...p,threads:modelThreads(),profile:currentProfile(),caution:opt.caution})
    if(latest?.id===v.id&&!v.duplicate)return v
    const msg=v.duplicate?'这个任务已经在队列中':'已加入队列 · '+(p.title||'分析声音')
    if(inCenter&&$('#jobInfo'))$('#jobInfo').textContent=msg
@@ -108,6 +117,7 @@ async function run(p){
 }
 async function analyzePaths(files){
  if(!files.length)return notify('请先选中声音')
+ if(files.some(path=>offlineFile({path})))return notify('所选声音包含离线素材，请在素材库管理中重连')
  if(historyTab()){
    try{for(const path of files)await call('item',{path})}
    catch(e){if(modal.open&&$('#jobInfo'))$('#jobInfo').textContent=e.message;else notify(e.message);return}
@@ -124,7 +134,7 @@ function controlTask(id,cmd){
  if(t)return call(cmd|| (t.state==='paused'?'resume':'pause'),{id})
 }
 function taskTiming(task){
- if(task.state==='paused'||task.kind!=='analyze')return ''
+ if(task.state==='paused'||!['analyze','music'].includes(task.kind))return ''
  if(task.eta>0)return '剩余约 '+durationLabel(task.eta)
  const predicted=task.predicted
  return predicted?.total ? '预计 '+estimateRange(predicted)+(predicted.startup?' ＋ 首次加载':''):''
@@ -169,7 +179,7 @@ async function loadHistory(){
  const t=data.runs.find(t=>t.id===runFilter)
  $('#runSummary').textContent=t?[stages[t.state],t.kind==='analyze'&&`${modelLabel(t.model)} · ${deviceLabel(t.device)} · ${profiles[t.profile]} · ${t.threads} 线程`,num(t.done)+' 条',t.errors+' 失败',t.ended&&'用时 '+elapsed(t.ended-t.created),t.detail].filter(Boolean).join('　'):'按完成时间倒序显示 · 点击文件名试听，右侧可重新分析'
  $('#logs').innerHTML=data.items.map((x,i)=>{
-   const desc=x.error||[x.label||'分类待确认',x.material?'候选 '+x.material:x.candidates?'待确认 '+x.candidates:'',x.windows?x.windows+' 段':'无有效片段',modelLabel(x.model),x.warning].filter(Boolean).join(' · ')
+   const desc=x.error||(x.model==='music'?'音乐识别 · '+x.label:[x.label||'分类待确认',x.material?'候选 '+x.material:x.candidates?'待确认 '+x.candidates:'',x.windows?x.windows+' 段':'无有效片段',modelLabel(x.model),x.warning].filter(Boolean).join(' · '))
    return `<div class="record"><button data-audition="${i}" title="${esc(x.path)}&#10;${esc(desc)}">${icon(x.error?'triangle-alert':'play')}<span><b>${esc(attr(x.path))}</b><small class="${x.error?'warn':''}">${esc(desc)}</small></span></button><time>${dateLabel(x.at)}</time><button title="重新分析" data-retry="${i}">${icon('rotate-cw')}</button></div>`
  }).join('')||'<p class="none">这里还没有匹配的分析记录</p>'
  $('#logs').onclick=async e=>{
@@ -178,7 +188,7 @@ async function loadHistory(){
    try{
      const x=data.items[btn.dataset.audition??btn.dataset.retry]
      const r=await call('item',{path:x.path})
-     if(btn.dataset.retry!=null)await analyzePaths([r.path])
+     if(btn.dataset.retry!=null)await (x.model==='music'?MusicJobs.batch([r.path]):analyzePaths([r.path]))
      else {dismiss();choose(-1,true,r)}
    }catch(e){$('#jobInfo').textContent=e.message}
  }
@@ -189,13 +199,13 @@ async function loadHistory(){
 function jobs(id=''){
  logPage=0;runFilter=id
  const s=scope()
- const filtered=!browsing()&&!historyTab()&&!ref&&s.order!=='taste'&&(!s.status||s.status==='todo')&&(s.kind||s.pack||s.category||s.material||s.text||s.favorites||s.status)
+ const filtered=!browsing()&&!historyTab()&&!ref&&s.order!=='taste'&&(!s.status||s.status==='todo')&&(s.kind||s.pack||s.category||s.material||s.text||s.favorites||s.status||s.music)
  pop('分析中心',`<div class="analysisPlan">
  <div class="actions"><button id="planModel">${icon('cpu')}${modelLabel(modelState.model)} · ${deviceLabel(activeDevice())}${icon('chevron-down')}</button>
- <button id="params">${profiles[currentProfile()]} · ${opt.threads} 线程 ${icon('sliders-horizontal')}</button></div>
+ <button id="params">${profiles[currentProfile()]} · ${modelThreads()} 线程 ${icon('sliders-horizontal')}</button></div>
  <div id="planEstimate" aria-live="polite"><span>选中素材后即可估算耗时</span></div>
  </div>
- <div class="actions"><button id="chosen" class="primary" ${selected.size?'':'disabled'}>${icon('audio-lines')}分析所选 · ${selected.size}</button>
+ <div class="actions"><button id="mfChosen" ${selected.size?'':'disabled'} title="识别所选的 BPM、调性和采样类型">${icon('music-2')}音乐识别</button><button id="chosen" class="primary" ${selected.size?'':'disabled'}>${icon('audio-lines')}分析所选 · ${selected.size}</button>
  ${filtered?'<button id="pendingFilter">筛选内待分析…</button>':''}<button id="pendingAll">全库待分析…</button></div>
  <p id="jobInfo" role="status"></p><div id="running"></div>
  <div class="logTools"><strong>分析记录</strong><label><input type="checkbox" id="onlyErrors"> 仅失败</label></div>
@@ -204,12 +214,15 @@ function jobs(id=''){
  <div class="actions pages"><button id="logBack">上一页</button><small id="logPage"></small><button id="logNext">下一页</button></div>`)
  modal.className='workflow center'
  renderActive()
+ button('mfChosen',()=>MusicJobs.batch([...selected]))
  button('chosen',analyzeSelection)
  button('planModel',()=>openModels(()=>jobs(runFilter)))
  button('params',()=>settings(1))
  button('pendingAll',()=>previewAnalysis({title:'全库待分析'},'全库待分析','开始全库分析'))
  if(filtered)button('pendingFilter',()=>previewAnalysis({scope:s,title:'筛选内待分析 · '+[s.text,s.kind,s.pack,s.category,s.material,s.favorites&&'精选'].filter(Boolean).join(' ')},'筛选内待分析','开始分析'))
- if(selected.size)previewAnalysis({paths:[...selected]},'所选声音')
+ if(id&&(active.get(id)||latest)?.kind==='music'){
+   $('#planEstimate').textContent='音乐识别使用本机 CPU。完成两条后按实际速度估算剩余时间。'
+ }else if(selected.size)previewAnalysis({paths:[...selected]},'CLAP · 所选声音')
  $('#runs').onchange=e=>{runFilter=e.target.value;logPage=0;$('#logs').scrollTop=0;loadHistory()}
  
  $('#onlyErrors').onchange=()=>{logPage=0;loadHistory()}
@@ -219,13 +232,13 @@ function jobs(id=''){
  loadHistory()
 }
 
-const settingTabs=['试听与波形','声音分析','制作模式','浏览与索引']
-const initialPanel={hotkey:'Alt+Shift+S',edge:true,showDelay:320,hideDelay:570,edgeSize:3}
+const settingTabs=['试听与波形','声音分析','制作模式','浏览与索引','快捷键']
+const initialPanel={hotkey:'Alt+Shift+S',finderKey:'Ctrl+Alt+F',edge:true,showDelay:320,hideDelay:570,edgeSize:3}
 async function settings(tabIndex=0){
  const form={...opt,...initialPanel,auto,loop,gain:Math.round(gain*100)}
  for(const k in initialPanel)form[k]=prefs[k]??initialPanel[k]
  let devices=[]
- pop('工作流设置','<p>正在读取音频设备…</p>')
+ pop('工作流设置 · v'+prefs.version,'<p>正在读取音频设备…</p>')
  modal.className='workflow options'
  try{devices=await call('devices')}catch{}
  if(!modal.open||!modal.classList.contains('options'))return
@@ -250,25 +263,42 @@ async function settings(tabIndex=0){
     ...(modelState.model==='clap'?[]:[['continuous','连续 · 最多 30 秒']])],'分段时每段最多 10 秒')+
   field('threads','模型 CPU 线程',[1,2,3,4,6,8,10,12],'工程负载高时建议 1–2 线程')+
   field('caution','候选判定',[[.6,'宽松 · ×0.6'],[1,'标准 · ×1'],[1.5,'谨慎 · ×1.5'],[2,'严格 · ×2']],'提高分差门槛会留下更多待确认结果')+
-  '<p>参数仅影响新任务。右键声音或按 Ctrl + Enter 可重新分析。结果保留在本机，可在分析中心查阅。</p>',
-  field('hotkey','全局唤回 / 隐藏',['Alt+Shift+S','Ctrl+Alt+S','Ctrl+Shift+Space','Alt+Shift+B'])+
+  '<p>参数仅影响新任务。右键声音或按 '+form.analyzeKey+' 可重新分析。结果保留在本机，可在分析中心查阅。</p>',
   field('edge','屏幕左缘中段唤回',true)+
   field('edgeSize','感应宽度',[1,2,3,4,6,8,12].map(x=>[x,x+' px']))+
   field('showDelay','边缘停留时间',ms(80,150,220,320,500,800,1200,2000))+
   field('hideDelay','移出后自动收起',ms(150,300,450,570,800,1200,2000,4000,6000),'取消图钉固定后生效')+
-  '<p>顶部橙色按钮标出当前模式。点左侧「返回资料库」或在输入框外按 Tab 切换。点「自动收起」可固定面板，拖动文件到 DAW 时面板会临时让位。</p>',
+  field('panelThreads','制作时分析线程上限',[[0,'跟随声音分析'],[1,'1 线程'],[2,'2 线程'],[4,'4 线程']],'仅限制在制作模式新建的模型任务，已提交任务保持原配置')+
+  '<p>顶部橙色按钮标出当前模式。点左侧「返回资料库」或按 '+form.modeKey+' 切换。点「自动收起」可固定面板，拖动文件到 DAW 时面板会临时让位。</p>',
   field('theme','界面配色',[['dark','统一深色'],['light','统一浅色'],['classic','浅色资料库 · 深色制作']])+
   field('compact','紧凑行高',true)+field('covers','显示素材包封面',true)+field('motion','界面过渡动画',true,'不影响播放指针')+
   field('searchDelay','输入后开始搜索',ms(0,60,130,220,350,500))+
   field('recents','最近试听上限',[30,60,100,200,500],'缩小时会清理更早的试听记录')+
-  '<div class="actions"><button id="openFolders">'+icon('folder')+'管理目录与索引 · '+roots.length+'</button></div><p>Ctrl + F 搜索　·　空格试听　·　↑ ↓ 切换　·　1–5 评分　·　0 清除评分</p>'
+  field('waveCache','波形内存缓存',[[0,'关闭'],24,48,96,192,384,512],'打开时另缓存最多 12 条频谱和切片，退出时释放')+
+  '<div class="actions"><button id="openFolders">'+icon('hard-drive')+'素材库管理 · 迁移与备份</button><button id="clearWaves">清空波形缓存</button></div><button id="preferenceOptions">'+icon('heart')+'个人偏好 · 行为学习与重置</button><p>'+form.focusKey+' 搜索　·　空格试听　·　↑ ↓ 切换　·　1–5 评分　·　0 清除评分</p>',
+  field('finderKey','全局快速搜索',['Ctrl+Alt+F','Alt+Shift+F','Ctrl+Shift+J','Ctrl+Alt+Space',['','关闭'] ],
+     prefs.finderKey&&!prefs.finderShortcut?'此键已被占用，请更换':'在 DAW 中也可使用')+
+  field('hotkey','全局唤回 / 隐藏',['Alt+Shift+S','Ctrl+Alt+S','Ctrl+Shift+Space','Alt+Shift+B'],prefs.shortcut?'':'当前不可用')+
+  '<p>以下快捷键只在主窗口生效。打开快速搜索浮窗后，按 Ctrl+Enter 加入素材篮，按 Esc 关闭。</p>'+
+  field('modeKey','切换模式',['Tab','F2','F3','F4'])+
+  field('focusKey','聚焦搜索框',['Ctrl+F','Ctrl+K','F3','F6'])+
+  field('addKey','加入素材篮',['Ctrl+B','Ctrl+D','Ctrl+Enter','F7'])+
+  field('basketKey','打开素材篮',['Ctrl+Shift+B','Ctrl+B','Ctrl+J','F8'])+
+  field('analyzeKey','分析所选',['Ctrl+Enter','Ctrl+Shift+Enter','Ctrl+J','F9'])+
+  '<div class="actions"><button id="resetKeys">恢复默认快捷键</button></div>'
  ]
  function panel(){
    $('#settingPane').innerHTML=tabs()[tabIndex]
    $('#settingPane').scrollTop=0
    $$('[data-section]').forEach(b=>b.classList.toggle('selectedTab',+b.dataset.section===tabIndex))
    if($('#openFolders'))button('openFolders',folders)
+   if($('#preferenceOptions'))button('preferenceOptions',()=>openPersonal(null,'settings'))
+   if($('#clearWaves'))button('clearWaves',async()=>{await call('waveCache',{limit:opt.waveCache,clear:true});$('#settingNote').textContent='已清空波形内存缓存，原件和分析结果保留'})
    if($('#manageModels'))button('manageModels',()=>openModels(()=>settings(1)))
+   if($('#resetKeys'))button('resetKeys',()=>{
+     Object.assign(form,localKeys,{hotkey:initialPanel.hotkey,finderKey:initialPanel.finderKey})
+     panel();$('#settingNote').textContent='点击应用设置后恢复默认快捷键'
+   })
  }
  $('#content').innerHTML=`<div class="settingTabs">${settingTabs.map((s,i)=>`<button data-section="${i}">${s}</button>`).join('')}</div>
  <div class="actions presets"><small>快速预设</small><button data-preset="music">音乐采样</button><button data-preset="fx">音效设计</button><button data-preset="light">低负载</button></div>
@@ -298,6 +328,9 @@ async function settings(tabIndex=0){
  button('discard',dismiss)
  button('apply',async()=>{
    try{
+     const bindings=Object.keys(localKeys).map(k=>form[k])
+     const conflict=bindings.find((s,i)=>bindings.indexOf(s)!==i)
+     if(conflict)throw Error('快捷键 '+conflict+' 重复，请为每个操作选择不同按键')
      if(!form.edge&&!prefs.shortcut&&form.hotkey===(prefs.hotkey||initialPanel.hotkey))throw Error('快捷键已占用，请换一组或保留边缘唤回')
      syncLayout(await call('settings',form))
      for(const k in defaults)opt[k]=form[k]
@@ -306,7 +339,7 @@ async function settings(tabIndex=0){
      save('auto',auto);save('loop',loop);call('loop',{loop})
      volume(form.gain/100);save('gain',gain)
      recent=recent.slice(0,opt.recents);save('recent',recent)
-     applyOptions();dismiss()
+     applyOptions();syncLayout(prefs);dismiss()
      if(historyTab()||browsing())render(true)
      notify('设置已保存')
    }catch(e){$('#settingNote').textContent=e.message}

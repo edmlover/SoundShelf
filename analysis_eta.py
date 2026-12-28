@@ -23,6 +23,10 @@ def window_count(seconds, profile):
 
 def select_pending(db, filters, scope):
     clause, args = filters(scope or {})
+    for (root,) in db.execute("SELECT path FROM roots"):
+        if not Path(root).is_dir():
+            clause += " AND root!=?"
+            args.append(root)
     return db.execute("SELECT id,seconds,size FROM files WHERE state=0 AND " + clause, args)
 
 

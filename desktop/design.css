@@ -1,0 +1,45 @@
+dialog.layerDialog{width:min(720px,96vw)}
+dialog.projectDialog{width:min(550px,96vw)}
+.shelfPicker,.designTools,.layerToolbar,#layerReady,#layerRows article>div{display:flex;align-items:center;gap:6px}
+#content .shelfPicker select,.designTools strong,#layerRows strong{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#content .shelfPicker button{flex:none;width:30px;padding:0;color:var(--muted)}
+.shelfPicker button:hover{color:var(--ink)}
+.designTools button,.layerToolbar button,#layerReady button,#learnProjects,#projectRows button{background:var(--hover);font-size:12px;color:var(--ink)}
+.designTools button:hover,.layerToolbar button:hover,#layerReady button:hover,#learnProjects:hover,#projectRows button:hover{color:var(--accent)}
+#layersOpen,#projectScript,#layerListen,#layerDrag{background:var(--select);color:var(--accent);font-weight:650}
+#layerDrag{cursor:grab}
+#learnProjects{margin-top:8px}
+#layerView,#projectView{display:flex;flex-direction:column;gap:10px;min-height:0}
+#layerRows,#projectRows{min-height:100px;overflow:auto;max-height:46vh;border-block:1px solid var(--line)}
+#layerRows article,#projectRows article{padding:9px 4px 12px;display:grid;gap:7px}
+#layerRows article+article,#projectRows article+article{border-top:1px solid var(--line)}
+#layerRows article>div{min-width:0}
+#layerRows small,#projectStatus{color:var(--accent);font-family:Plex,'Microsoft YaHei UI'}
+#layerRows article{grid-template-columns:minmax(0,1fr)}
+#layerRows .muted strong{opacity:.5;text-decoration:line-through}
+#layerRows article button{height:24px;width:26px;padding:0}
+#layerRows [aria-pressed=true]{color:var(--accent)}
+#layerRows section{display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#content #layerRows label{color:var(--muted);margin:0;font-size:11px}
+#content #layerRows input{margin-top:4px;font:13px Plex;padding:6px;color:var(--ink)}
+#content #projectView label{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+#content #projectView input{width:16px;height:16px;accent-color:var(--accent)}
+#projectRows article{overflow-wrap:anywhere}
+#projectRows small{color:var(--muted)}
+.projectItems{font-size:12px;line-height:1.9}
+.projectItems b{color:var(--accent)}
+#projectRows .projectItems button{margin-top:6px}
+@media(max-width:530px){
+ #layerRows section{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .designTools button,.layerToolbar button,#layerReady button,#projectRows button{font-size:11px;gap:3px;padding-inline:6px}
+ .designTools,.layerToolbar{gap:4px;flex-wrap:wrap}
+ .shelfPicker{gap:2px}
+ #layerView,#projectView{gap:7px;flex:none}
+ #projectRows{max-height:36vh}
+ #layerRows{max-height:34vh}
+}
+@media(max-height:530px){
+ #layerView,#projectView{flex:none}
+ #layerRows,#projectRows{max-height:34vh}
+ .basketDialog #content{gap:5px}
+}

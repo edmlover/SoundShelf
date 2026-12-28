@@ -1,0 +1,83 @@
+const fs=require('node:fs'),assert=require('node:assert/strict')
+module.exports=async({win,app,rpc})=>{
+ const wc=win.webContents,errors=[]
+ const js=code=>wc.executeJavaScript(code),wait=t=>new Promise(r=>setTimeout(r,t))
+ const log=s=>fs.appendFileSync('design-check.txt',s+'\n')
+ const until=async s=>{
+   for(let i=0;i<130;i++){if(await js(s))return;await wait(50)}
+   throw Error(s+' / '+await js("$('#toast').innerText+' / '+$('#content').innerText.slice(0,450)"))
+ }
+ const shot=async name=>{
+   await wait(190)
+   const img=await wc.capturePage()
+   fs.writeFileSync(name+'.png',img.resize({width:win.getContentSize()[0]}).toPNG())
+ }
+ const fit=async()=>assert.deepEqual(await js(`['#content','#layerRows','#layerView','#projectView','#shelfSelect','#sources','#resultsTop','#musicNow','#drag','.tabs','.track'].filter(s=>{
+   const el=$(s);if(!el)return false
+   const r=el.getBoundingClientRect()
+   return r.width&&(r.left<-.5||r.right>innerWidth+.5||el.scrollWidth>el.clientWidth+2)
+ })`),[])
+ const click=s=>js(`$(${JSON.stringify(s)}).click()`)
+ const close=async()=>{await js("dismiss()");await wait(90)}
+ wc.on('console-message',d=>{if(/Uncaught|ReferenceError|SyntaxError/.test(d.message))errors.push(d.message)})
+ try{
+   if(!win.isVisible())win.show()
+   await until('ready&&current?.id&&bars.length&&paths.length===4')
+   await js('volume(0);addToBasket([paths[2].path])')
+   await click('#basket');await until("!$('#layersOpen').disabled")
+   await click('#shelfNew');await js("$('#shelfName').value='声音设计 · A'")
+   await click('#shelfApply');await until("get('basket').length===0")
+   await js("addToBasket(paths.slice(0,2).map(x=>x.path))")
+   await until("!$('#layersOpen').disabled")
+   await fit();await shot('designBasket')
+   await click('#layersOpen')
+   await js("let testInput=$$('[data-field=ms]')[1];testInput.value=125;testInput.dispatchEvent(new Event('change',{bubbles:true}))")
+   await click('#layerRandom');await click('#layerUndo')
+   assert.equal(await js("$$('[data-field=ms]')[1].value"),'125')
+   await click('#layerListen')
+   await until("$('#layerStatus').innerText.includes('48 kHz')&&!$('#layerMix').disabled")
+   await click('#layerMix');await until("!$('#layerReady').hidden")
+   await click('#layerStems');await until("$('#layerStatus').innerText.includes('2 个文件')")
+   await fit();await shot('designLayers')
+   await click('#layerBack');await until("!$('#layersOpen').disabled")
+   await js("$('#shelfSelect').value='1';$('#shelfSelect').dispatchEvent(new Event('change'))")
+   await until("get('basket').length===1")
+   await click('#projectOpen')
+   await until("!$('#projectEnabled').disabled")
+   assert.equal(await js("$('#projectEnabled').checked"),false)
+   await click('#projectEnabled')
+   await until("$('#projectStatus').innerText.includes('正在接收')")
+   const path=require('node:path'),home=process.env.SOUNDSHELF_DATA
+   const sample=await js("paths[0].path")
+   fs.writeFileSync(path.join(home,'ReaperInbox','a'.repeat(32)+'.shelf'),'SS1\t'+path.join(home,'设计测试.rpp')+'\n30\t'+sample+'\n1\tOther.wav\n')
+   await until("!!$('[data-inspect]')")
+   await click('#projectLearn');await until("$('#projectStatus').innerText.includes('参与推荐')")
+   await click('[data-inspect]');await until("!!$('.projectItems b')")
+   assert.equal((await rpc('recommend',{scene:'all',model:'clap'})).implicit,1)
+   await fit();await shot('designProjects')
+   await click('#projectClear');await click('#projectClear')
+   await until("$('#projectStatus').innerText.includes('0 个工程')")
+   await close()
+   await click('#production');await until("pro&&!switching")
+   if(await js('!prefs.pin'))await click('#pin')
+   await wait(250);win.setSize(302,650);await wait(230)
+   await click('#basket');await until("!$('#layersOpen').disabled")
+   await js("$('#shelfSelect').value='1';$('#shelfSelect').dispatchEvent(new Event('change'))")
+   await until("!$('#layersOpen').disabled")
+   await fit();await shot('designNarrowBasket')
+   await click('#layersOpen')
+   assert.equal(await js("$$('[data-field=ms]')[1].value"),'125')
+   await fit();await shot('designNarrow')
+   win.setSize(302,439);await wait(260);await fit();await shot('designShort')
+   await click('#layerBack');await click('#projectOpen')
+   await until("!$('#projectEnabled').disabled")
+   await fit();await shot('designNarrowProject')
+   assert.deepEqual(errors,[])
+   log('Multi-basket, layers, preview, aligned stems, undo and 302 px layouts OK')
+   log('Isolated project snapshot, 30 items / one learning signal, clear and opt out OK')
+   log('UI OK')
+ }catch(e){
+   log('QA FAIL '+e.stack+' / '+JSON.stringify(errors))
+   await shot('designFailure')
+ }finally{app.quit()}
+}

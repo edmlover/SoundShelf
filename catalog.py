@@ -92,6 +92,45 @@ def identify(name, folder, kind):
             if len(mt) == 1: mat = mt.pop()
     return cat,mat
 
+def ensure_personal(db):
+    # Also used after restoring an older catalog. No media scan or rewrite.
+    db.executescript("""
+    CREATE TABLE IF NOT EXISTS preferences(
+        fid INTEGER PRIMARY KEY, vote INTEGER NOT NULL DEFAULT 0 CHECK(vote IN (-1,0,1)),
+        plays INTEGER NOT NULL DEFAULT 0, baskets INTEGER NOT NULL DEFAULT 0,
+        drags INTEGER NOT NULL DEFAULT 0, size INTEGER, stamp INTEGER
+    );
+    CREATE TABLE IF NOT EXISTS learning_options(
+        id INTEGER PRIMARY KEY CHECK(id=1), enabled INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS project_deps(
+        project TEXT NOT NULL, source TEXT NOT NULL, name TEXT NOT NULL, items INTEGER NOT NULL,
+        fid INTEGER, via TEXT NOT NULL, digest TEXT,
+        PRIMARY KEY(project,source)
+    );
+    CREATE INDEX IF NOT EXISTS dep_by_fid ON project_deps(fid);
+    CREATE TABLE IF NOT EXISTS projects(
+        code TEXT PRIMARY KEY,name TEXT NOT NULL,updated INTEGER NOT NULL,missed INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS project_options(id INTEGER PRIMARY KEY,enabled INTEGER,learn INTEGER);
+    CREATE TABLE IF NOT EXISTS project_refs(
+        project TEXT NOT NULL,fid INTEGER NOT NULL,size INTEGER,stamp INTEGER,items INTEGER NOT NULL,
+        PRIMARY KEY(project,fid)
+    );
+    CREATE INDEX IF NOT EXISTS project_fid ON project_refs(fid);
+    CREATE TABLE IF NOT EXISTS music_reports(
+        fid INTEGER PRIMARY KEY, size INTEGER NOT NULL, stamp INTEGER NOT NULL,
+        checked INTEGER, report TEXT, overrides TEXT NOT NULL DEFAULT '{}',
+        bpm REAL, tonal TEXT, form TEXT
+    );
+    CREATE INDEX IF NOT EXISTS ix_music_bpm ON music_reports(bpm);
+    CREATE INDEX IF NOT EXISTS ix_music_form ON music_reports(form,tonal);
+    CREATE TABLE IF NOT EXISTS quality_reports(
+        fid INTEGER PRIMARY KEY, size INTEGER NOT NULL, stamp INTEGER NOT NULL,
+        grade TEXT, score INTEGER, checked INTEGER, report TEXT NOT NULL
+    );
+    """)
+
 def connect():
     DATA.mkdir(parents=True,exist_ok=True)
     db = sqlite3.connect(DATA / "catalog.db", timeout=30)
@@ -111,6 +150,9 @@ def connect():
         material TEXT GENERATED ALWAYS AS (coalesce(nullif(fixed,''),nullif(mat,''),nullif(candidate,''),'未定')) VIRTUAL
     );
     CREATE TABLE IF NOT EXISTS vectors(id INTEGER PRIMARY KEY, v BLOB);
+    CREATE TABLE IF NOT EXISTS library_keys(
+        fid INTEGER PRIMARY KEY, size INTEGER NOT NULL, stamp INTEGER NOT NULL, digest BLOB NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS model_vectors(
         fid INTEGER NOT NULL, model TEXT NOT NULL, stamp INTEGER NOT NULL, v BLOB NOT NULL,
         PRIMARY KEY(fid,model)
@@ -128,6 +170,7 @@ def connect():
             db.execute("ALTER TABLE files ADD COLUMN analysis_model TEXT NOT NULL DEFAULT 'clap'")
         except sqlite3.OperationalError as exc:
             if "duplicate column name" not in str(exc): raise
+    ensure_personal(db)
     return db
 
 def register(db, root, kind, depth):
@@ -200,6 +243,16 @@ def scan(db, root, kind, depth, cancelled=lambda:False, report=print):
             channels=NULL,encoding=NULL,peak=NULL,warning=NULL,error=NULL WHERE state=0 AND root=? AND seconds IS NOT NULL""",(root,))
         db.execute("DELETE FROM vectors WHERE id IN (SELECT id FROM files WHERE state=0 AND root=?)",(root,))
         db.execute("DELETE FROM model_vectors WHERE fid IN (SELECT id FROM files WHERE state=0 AND root=?)",(root,))
+        db.execute("""UPDATE project_deps SET fid=NULL,via='changed',digest=NULL WHERE fid IN
+            (SELECT f.id FROM files f JOIN project_refs p ON p.fid=f.id
+             WHERE f.root=? AND (f.stamp!=p.stamp OR f.size!=p.size))""",(root,))
+        for table in ('quality_reports','preferences','music_reports','project_refs'):
+            db.execute(f"""DELETE FROM {table} WHERE fid IN (
+                SELECT id FROM files f JOIN {table} t ON f.id=t.fid
+                WHERE f.root=? AND (t.stamp!=f.stamp OR t.size!=f.size))""",(root,))
+        db.execute("""DELETE FROM library_keys WHERE fid IN
+            (SELECT id FROM files JOIN library_keys ON id=fid WHERE root=? AND
+            (files.size!=library_keys.size OR files.stamp!=library_keys.stamp))""",(root,))
     if failed: report(f"{failed} 个目录读取出错，详见 scan.log")
     return total
 

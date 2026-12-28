@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'">
+  <title>SoundShelf · 快速搜索</title>
+  <link rel="stylesheet" href="finder.css">
+</head>
+<body>
+  <header>
+    <img src="mark.png" alt="" draggable="false"><strong>SoundShelf</strong><span>快速搜索</span>
+    <button id="finderClose" title="关闭快速搜索" aria-label="关闭快速搜索"><kbd>Esc</kbd><i data-lucide="x"></i></button>
+  </header>
+  <div class="search">
+    <i data-lucide="search"></i>
+    <input id="finderSearch" type="text" autocomplete="off" autofocus spellcheck="false"
+      aria-label="搜索已索引的声音" aria-controls="finderResults" placeholder="搜索声音、材质、素材包或标签">
+    <small id="finderCount" aria-live="polite"></small>
+    <button id="finderClear" title="清空搜索" aria-label="清空搜索" hidden><i data-lucide="circle-x"></i></button>
+  </div>
+  <main>
+    <section id="finderWelcome">
+      <i data-lucide="audio-lines"></i>
+      <strong>从本地素材库找声音</strong>
+      <p>用空格组合关键词，点选试听，拖动原件到 DAW</p>
+      <div class="examples"><button>木头</button><button>玻璃 破碎</button><button>Whoosh</button><button>Kick</button></div>
+    </section>
+    <section id="finderEmpty" role="status" hidden><strong></strong><p></p></section>
+    <div id="finderResults" role="listbox" aria-label="搜索结果" hidden></div>
+  </main>
+  <footer>
+    <div class="help"><kbd>↑ ↓</kbd> 切换试听 <kbd>Enter</kbd> 播放或停止</div>
+    <div id="finderStatus" role="status" hidden></div>
+    <button id="finderAdd" title="将所选原件加入素材篮 · Ctrl + Enter" disabled><i data-lucide="list-plus"></i>加入素材篮</button>
+    <button id="finderDrag" title="按住并拖出所选原件" draggable="true" disabled><i data-lucide="grip-vertical"></i>拖入 DAW</button>
+  </footer>
+  <template id="finderRow">
+    <div role="option" class="hit" draggable="true">
+      <span class="transport"><i data-lucide="play"></i><i data-lucide="square"></i></span>
+      <div class="label"><b></b><small></small></div>
+      <span class="rating"></span><span class="duration"></span>
+      <i data-lucide="grip-vertical"></i>
+    </div>
+  </template>
+  <script src="icons.js"></script>
+  <script src="finder.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+const {app,BrowserWindow}=require('electron')
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os')
+app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'ReaperFlow-QA-')))
+app.whenReady().then(async()=>{
+ const win=new BrowserWindow({width:1200,height:780,show:false,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}})
+ const evalUI=s=>win.webContents.executeJavaScript(s)
+ try{
+   await win.loadFile(path.resolve(__dirname,'index.html'))
+   assert.equal(await evalUI("document.querySelector('#matches').textContent"),'3 个区域')
+   await new Promise(r=>setTimeout(r,430))
+   const picture=await win.webContents.capturePage()
+   fs.writeFileSync(path.join(__dirname,'preview.png'),picture.resize({width:1200}).toPNG())
+   assert.equal(await evalUI("document.querySelector('#minimum').value=1000;update();document.querySelector('#matches').textContent"),'1 个区域')
+   assert.equal(await evalUI("document.querySelector('[data-step=\"3\"]').click();!document.querySelector('[data-pane=\"3\"]').hidden"),true)
+   win.setSize(800,650)
+   await new Promise(r=>setTimeout(r,200))
+   assert.equal(await evalUI("document.body.scrollWidth<=innerWidth"),true)
+   console.log('Offline UI, editable threshold, narrow layout and preview OK')
+   app.exit(0)
+ }catch(e){console.error(e);app.exit(1)}
+})

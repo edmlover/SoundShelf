@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import soundfile as sf
 import soxr
+import music_store
 from catalog import connect,scan
 from analyze import read_audio
 from analysis_eta import PROFILES,estimate,select_pending,window_count
@@ -71,11 +72,15 @@ class TaskQueue:
         with self.lock:return bool(self.pending)
     def params(self,p):
         p=dict(p)
-        if p.get('type') not in ('scan','analyze'):raise ValueError('未知任务')
+        if p.get('type') not in ('scan','analyze','music'):raise ValueError('未知任务')
         if ('ids' in p or 'paths' in p) and not (p.get('ids') or p.get('paths')):
             raise ValueError('请选择要分析的声音')
         p['ids']=list(dict.fromkeys(p.get('ids',[])))
         p['paths']=list(dict.fromkeys(p.get('paths',[])))
+        if p['type']=='music':
+            if not p['paths'] and not isinstance(p.get('scope'),dict):
+                raise ValueError('请指定识别范围')
+            p.update(threads=1,device='cpu',model='clap',profile='first')
         p['threads']=max(1,min(12,int(p.get('threads',4))))
         p['caution']=max(.5,min(2.,float(p.get('caution',1))))
         p['model']=p.get('model','clap')
@@ -127,7 +132,7 @@ class TaskQueue:
             title=p.get('title') or ('刷新目录' if p['type']=='scan' else '分析声音')
             task=dict(id=key,title=title,signature=signature,p=p,cancel=threading.Event(),pause=threading.Event(),
                       state='queued',done=0,total=len(p['ids'])+len(p['paths']),errors=0,detail='',start=None,
-                      model=p['model'],device='cuda' if p['device']=='cuda' or p['device']=='auto' and p.get('gpu') else 'cpu',
+                      model='music' if p['type']=='music' else p['model'],device='cuda' if p['device']=='cuda' or p['device']=='auto' and p.get('gpu') else 'cpu',
                       predicted=None,work=0.,timed=0)
             with self.conn:
                 self.conn.execute("""INSERT INTO analysis_runs(id,title,kind,profile,threads,caution,state,created,total,model,device)
@@ -218,12 +223,21 @@ class TaskQueue:
             with db:db.execute("UPDATE analysis_runs SET state='running' WHERE id=?",(key,))
             phase('正在准备…')
             if p['type']=='scan':
+                offline=[]
                 for path,kind,depth in db.execute("SELECT * FROM roots").fetchall():
                     if stop():break
                     if p.get('root') and path!=p['root']:continue
-                    if not Path(path).is_dir():raise FileNotFoundError('目录离线 '+path)
+                    if not Path(path).is_dir():
+                        if p.get('root'):raise FileNotFoundError('目录离线 '+path)
+                        offline.append(path)
+                        continue
                     n=scan(db,path,kind,depth,stop,phase)
                     t['done']+=n or 0
+                if offline:
+                    t['errors']=len(offline)
+                    phase(f"已跳过 {len(offline)} 个离线目录，索引已保留")
+            elif p['type']=='music':
+                self.music(db,p,t,phase,stop,lambda:paused_seconds)
             else:
                 self.analyze(db,p,t,phase,stop,lambda:paused_seconds)
             t['state']='stopped' if stop() else 'partial' if t['errors'] else 'done'
@@ -252,6 +266,47 @@ class TaskQueue:
             db.execute("UPDATE analysis_runs SET done=?,errors=?,detail=? WHERE id=?",
                        (t['done'],t['errors'],t['detail'],t['id']))
         self.progress(t)
+    def music(self,db,p,t,phase,stop,paused):
+        ids=[]
+        for path in p['paths']:
+            if stop():return
+            try:ids.append(self.item(path,db)['id'])
+            except (OSError,ValueError) as exc:self.unavailable(db,t,None,path,str(exc))
+        if not p['paths']:
+            ids=music_store.pending(db,self.filters,p['scope'])
+        ids=list(dict.fromkeys(ids))
+        t['total']=len(ids)+t['done']
+        if not ids:
+            phase('没有可读取的声音' if t['errors'] else '范围内没有待识别的素材')
+            return
+        for fid in ids:
+            if stop():break
+            row=db.execute("SELECT * FROM files WHERE id=? AND missing=0",(fid,)).fetchone()
+            if not row:
+                self.unavailable(db,t,fid,'#'+str(fid),'素材不在当前索引中')
+                continue
+            path=row['path']
+            phase(Path(path).name)
+            started=time.monotonic()
+            before=paused()
+            try:
+                report=music_store.analyze(row,stop)
+                if stop():break
+                data=music_store.save(db,row,report=report)
+            except InterruptedError:break
+            except Exception as exc:
+                self.unavailable(db,t,fid,path,str(exc))
+                continue
+            t['work']+=max(0.,time.monotonic()-started-(paused()-before))
+            t['timed']+=1
+            t['done']+=1
+            with db:
+                db.execute("INSERT INTO analysis_log(run,fid,path,at,label,windows) VALUES(?,?,?,?,?,1)",
+                           (t['id'],fid,path,time.time(),music_store.label(data)))
+                db.execute("UPDATE analysis_runs SET done=?,total=?,errors=?,detail=? WHERE id=?",
+                           (t['done'],t['total'],t['errors'],t['detail'],t['id']))
+            self.send(event="musicResult",row=dict(path=path,**music_store.fields(db,row)),**self.status(t))
+
     def analyze(self,db,p,t,phase,stop,paused):
         ids=list(p['ids'])
         t['predicted']=estimate(db,self.filters,p,self.models.ready(p),p.get('gpu',False))

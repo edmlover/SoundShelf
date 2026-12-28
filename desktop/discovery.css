@@ -1,0 +1,83 @@
+dialog.discoveryDialog{width:min(750px,95vw);max-width:96vw;max-height:94vh;padding:18px 21px}
+.dark dialog.discoveryDialog{--accent:#ffac8c}
+.discoveryDialog .dialogHead{margin-bottom:14px}
+.discoveryDialog #content{max-height:none;overflow:visible}
+#discovery{display:flex;flex-direction:column;gap:10px;height:min(504px,calc(94vh - 86px));min-width:0}
+#discovery>*{flex-shrink:0;min-width:0}
+#content #discoveryModel{position:absolute;top:18px;right:60px;height:32px;max-width:42%;width:auto;font:12px Plex,sans-serif;padding:3px 7px;color:var(--ink);cursor:pointer}
+.discoverPrompt,#discoveryReference{display:flex;align-items:center;gap:8px}
+#content #discoveryText{min-width:0;flex:1;font-size:14px;height:42px;border-radius:9px;padding-inline:13px;user-select:text}
+#discoveryText::placeholder{color:var(--muted)}
+#discoveryRun{height:42px;min-width:84px;border-radius:9px;background:#ff8056;color:#211a18;font-weight:700}
+#discoveryRun:enabled:hover{background:#ff926e}
+#discoveryRun.cancel{background:var(--hover);color:var(--ink)}
+#discoveryReference button{font-size:12px;height:34px;background:var(--paper);border:1px solid var(--line)}
+#discoveryReference button:hover,#discoveryTune[aria-expanded=true]{background:var(--hover)}
+#discoveryReference #discoveryPick{flex:1;min-width:0;color:var(--muted);border-style:dashed}
+#discoveryReference #discoveryPick:hover{border-color:var(--accent);color:var(--accent)}
+#discovery.hasRef #discoveryPick,#discovery.receiving #discoveryPick{background:var(--select);color:var(--accent);border-color:transparent;justify-content:start}
+#discovery.receiving #discoveryPick{outline:2px solid var(--accent)}
+#discoveryPick span,.discoverName b,.discoverName small,#discoveryStatus small,#discoveryHint{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#discoveryClear{width:34px}
+#discoveryWeights{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+#content #discoveryWeights label{display:flex;align-items:center;gap:9px;margin:0;color:var(--ink);min-width:0}
+#content #discoveryWeights input{flex:1;width:0;min-width:0;accent-color:var(--active);margin:0;padding:0;height:17px;cursor:pointer}
+#discoveryWeights output{min-width:24px;text-align:right;font:12px Plex}
+#discoveryWeights small{grid-column:1/-1}
+#discoveryStatus{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ink);font-size:12px;line-height:1.55;overflow-wrap:anywhere;max-height:18vh;overflow:auto}
+#discoveryStatus.warn{color:var(--accent)}
+#discoveryStatus small{max-width:54%;flex-shrink:1}
+#discoveryStatus progress{min-width:0;width:42%;height:8px;accent-color:var(--active)}
+#discoveryChanged{font-size:12px;color:var(--accent)}
+#discovery #discoveryResults{overflow:auto;min-height:52px;flex:1 1 auto;overscroll-behavior:contain;outline:none;border-block:1px solid var(--line)}
+#discoveryResults:focus-visible{border-top-color:var(--accent)}
+.discoveryEmpty{min-height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:9px;padding:20px 0}
+.discoveryEmpty>svg{color:var(--accent);width:36px;height:36px;margin-bottom:4px;stroke-width:1.6}
+.discoveryEmpty strong{font-size:16px}
+.discoveryEmpty small{font-size:12px;line-height:1.5}
+.discoveryEmpty>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.discoveryEmpty button{font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding-inline:14px}
+.discoveryEmpty button:hover{border-color:var(--accent);color:var(--accent)}
+#discoveryResults [data-hit]{display:grid;grid-template-columns:32px minmax(0,1fr) 66px 32px 32px;align-items:center;height:54px;gap:8px;border-bottom:1px solid var(--line);cursor:grab;padding:0 6px}
+#discoveryResults [data-hit]:hover{background:var(--hover)}
+#discoveryResults [data-hit].focused{background:var(--select);box-shadow:inset 3px 0 var(--active);border-radius:6px;border-color:transparent}
+#discoveryResults [data-hit] button{padding:0;width:100%;color:var(--muted)}
+#discoveryResults [data-hit] button:hover,#discoveryResults [data-hit] button.on{color:var(--accent);background:var(--paper)}
+#discoveryResults [data-audition].on svg{fill:currentColor}
+.discoverName{min-width:0}
+.discoverName b{font-weight:600;font-size:13px}
+.discoverName small{margin-top:2px}
+.discoverRank{display:block;font-size:11px;color:var(--muted);text-align:center;cursor:help}
+.discoverRank b{display:block;font:12px Plex;color:var(--ink)}
+#discoveryHint{font-size:11px;color:var(--muted);text-align:center}
+@media(max-width:550px),(max-height:540px){
+ dialog.discoveryDialog{padding:12px}
+ .discoveryDialog .dialogHead{margin-bottom:9px}
+ .discoveryDialog .dialogHead strong{font-size:16px}
+ #content #discoveryModel{top:12px;right:46px;font-size:11px;max-width:44%;padding-inline:4px}
+ #discovery{height:min(530px,calc(94vh - 68px));gap:7px}
+ #discoveryReference,.discoverPrompt{gap:5px}
+ #content #discoveryText{font-size:12px;padding-inline:8px;height:36px}
+ #discoveryRun{min-width:56px;height:36px;font-size:12px}
+ #discoveryReference button{height:30px;padding:0 7px;gap:4px}
+ #discoveryClear{width:30px}
+ #discoveryWeights{padding:6px 8px;gap:4px 9px}
+ .discoveryEmpty{gap:6px;padding:9px 0}
+ .discoveryEmpty>div{gap:5px;margin-top:4px}
+ .discoveryEmpty button{padding-inline:8px;height:27px;font-size:11px}
+ .discoveryEmpty strong{font-size:14px}
+ .discoveryEmpty small{font-size:11px}
+ #discoveryResults [data-hit]{height:48px;grid-template-columns:25px minmax(0,1fr) 45px 26px 26px;padding-inline:2px;gap:3px}
+ .discoverName b{font-size:12px}
+ .discoverRank b{font-size:11px}
+}
+@media(max-width:420px){
+ #discoveryWeights{grid-template-columns:1fr}
+ #discoveryStatus{font-size:11px;flex-direction:column;align-items:stretch;gap:0}
+ #discoveryStatus small,#discoveryStatus progress{max-width:100%;width:100%}
+ #discoveryHint{font-size:10px}
+}
+@media(max-height:480px){
+ .discoveryEmpty>svg{display:none}
+ #discoveryWeights small{font-size:10px}
+}

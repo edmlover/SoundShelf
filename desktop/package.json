@@ -1,10 +1,10 @@
 {
   "name": "soundshelf-studio",
-  "version": "2.3.0",
-  "description": "",
+  "version": "0.9.0",
+  "description": "Offline sound effects and sample browser for Windows",
   "main": "main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --check main.js && node --check studio.js && node --check workflow.js && node ../ReaperFlow/test.cjs",
     "start": "electron .",
     "build": "node build.js"
   },

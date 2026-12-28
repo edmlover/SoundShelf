@@ -1,0 +1,52 @@
+#libraryManager{font-size:12px;color:var(--muted);gap:6px}
+#libraryManager.on,.offline .file small:first-of-type,.branch.offline span{color:var(--accent)}
+.branch.offline span{margin-left:auto;font-size:11px}
+.row.offline{cursor:pointer}.offline .file b{color:var(--muted)}
+dialog.diskDialog{width:min(660px,95vw)}
+.diskDialog .actions button{font-size:12px;gap:5px}
+.diskDialog .actions svg{width:15px}
+.diskDialog .actions .primary{margin-left:auto}
+.diskCaption,.diskTitle,.diskItem{display:flex;align-items:center;gap:9px}
+.diskCaption{margin-top:8px}
+.diskCaption small,.diskState,.diskCard [data-unlink]{margin-left:auto}
+.diskTitle b,.diskItem div,.diskDialog summary{overflow-wrap:anywhere;min-width:0}
+.diskTitle svg{color:var(--muted);width:18px;height:18px}
+.diskTitle b{font-size:14px}
+.diskDialog #diskRoots,.diskDialog .diskSnapshots{display:grid;overflow:auto;flex:1 1 auto;min-height:80px;gap:8px}
+.diskCard,.diskRoute,.diskStats>div{padding:14px;border:1px solid var(--line);background:var(--paper);border-radius:11px}
+.diskCard .actions{margin-top:12px}
+.diskDialog .diskCard .diskMove{background:var(--select);color:var(--accent);font-weight:650}
+.diskDialog .diskCard .diskMove:hover{background:var(--accent);color:var(--paper)}
+.diskDialog .diskCard [data-unlink]{background:none;padding-inline:6px}
+.diskPath{font-size:12px;color:var(--muted);margin:4px 0;overflow-wrap:anywhere}
+.diskDialog .diskState{color:#16815f;font-size:11px;font-weight:650;flex:none}
+.dark .diskDialog .diskState{color:#7dd3ae}
+.diskDialog .diskState.absent{color:var(--accent)}
+.diskFoot{padding-top:10px;border-top:1px solid var(--line)}
+.diskDialog #content .diskSuccess{padding:8px 12px;border-radius:7px;background:var(--select);color:var(--accent)}
+.diskRoute{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:10px 18px}
+.diskRoute strong{font-weight:600;overflow-wrap:anywhere}
+.diskRoute strong:last-child{color:var(--accent)}
+.diskStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.diskStats b,.diskStats small,.diskItem small{display:block}
+.diskStats b{font:600 20px Manrope;margin-bottom:3px}
+.diskStats>div:first-child b{color:var(--accent)}
+.diskDialog summary{cursor:pointer;font-size:12px;padding:7px 0}
+.diskDialog details p{padding:4px 0 4px 10px}
+.diskDialog #content .diskConsent{display:flex;align-items:center;gap:8px;color:var(--ink);cursor:pointer}
+.diskItem{justify-content:space-between;border-top:1px solid var(--line);padding-top:9px}
+.diskItem small{margin-top:3px}
+.diskItem button{font-size:12px;color:var(--accent)}
+#diskBar{accent-color:var(--accent);width:100%}
+@media(max-width:540px){
+ .diskDialog .actions button{padding:0 6px;font-size:11px}
+ .diskCard,.diskRoute,.diskStats>div{padding:9px}
+ .diskRoute{gap:7px}
+ .diskDialog .diskCard .actions{gap:3px}
+ .diskDialog .diskCard .actions svg:not([data-lucide]){width:13px}
+ .diskDialog .actions .primary{margin-left:0}
+ .diskStats b{font-size:16px}
+ .diskStats{gap:4px}
+ .diskCard .actions .diskMove svg{display:none}
+ .diskDialog .diskCard [data-unlink]{padding:0 3px}
+}

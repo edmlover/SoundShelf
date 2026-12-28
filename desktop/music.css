@@ -1,0 +1,30 @@
+#mfOpen{height:28px;font:12px Plex,'Microsoft YaHei UI';padding:0 7px;gap:4px;color:var(--ink);background:var(--paper);border:1px solid var(--line)}
+#mfOpen svg{width:14px}
+#mfOpen.on{color:var(--accent);background:var(--select);border-color:transparent}
+#mfOpen span{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.musicBadge{margin-left:auto;flex:none;max-width:55%;padding:2px 5px;font:11px Plex,'Microsoft YaHei UI';color:#276961;background:#48ac9517;border-radius:4px;overflow:hidden;text-overflow:ellipsis}
+.dark .musicBadge{color:#99dec8;background:#65cbac12}
+.file:has(.musicBadge){gap:7px}
+.file:has(.musicBadge) .filetype{display:none}
+.trackinfo #musicNow{float:right;margin:4px 0 0 8px;background:#252930;color:#cbd0db;padding:0 8px;font-size:11px;gap:4px;height:28px;max-width:55%}
+.trackinfo #musicNow span{overflow:hidden;text-overflow:ellipsis}
+#musicNow svg{width:14px;color:#8ed6bf}
+#musicNow.tagged{color:#a6e7d4;background:#203333}
+.trackinfo #musicNow:hover{background:#354440;color:#fff}
+.production .trackinfo #musicNow{grid-column:2;grid-row:2;height:19px;padding:0 4px;margin:1px 0 0 auto;max-width:min(49vw,210px);font-size:10px}
+.production .trackinfo #details{grid-column:1;grid-row:2}
+.production #musicNow svg{width:11px}
+.production .file:has(.musicBadge){width:100%}
+.production .musicBadge{font-size:10px}
+#mfForm,#mfScope{display:grid;gap:12px}
+#mfScope{margin-top:9px;border-top:1px solid var(--line);padding-top:16px}
+#mfForm .mfPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#mfForm :is(input,select){margin-top:5px;color:var(--ink);font-size:13px}
+#mfForm label{color:var(--muted)}
+#mfForm .actions{justify-content:flex-end;margin-top:5px}
+#mfForm #mfApply{background:var(--active);color:#171819;font-weight:700;padding:0 20px}
+#mfMessage:empty{display:none}
+#mfMessage{color:var(--accent)}
+@media(max-width:1199px){#mfOpen span{max-width:54px}.filters{gap:2px}.filters select{max-width:95px}}
+@media(max-width:1020px){#mfOpen span{max-width:34px}.filters select{max-width:82px}#sources{gap:8px}}
+@media(max-width:945px){.filters select{max-width:75px}#mfOpen{padding:0 5px}.filters #mfOpen svg{display:none}}

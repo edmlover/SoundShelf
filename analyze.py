@@ -8,7 +8,7 @@ import soxr
 
 from catalog import HOME, FX, DATA, connect
 
-def read_audio(path, cancelled=lambda:False, window=10, native=False):
+def read_audio(path, cancelled=lambda:False, window=10, native=False, reference=False):
     with sf.SoundFile(path) as f:
         rate,ch,encoding = f.samplerate,f.channels,f.subtype
         if rate < 1000 or ch > 128:
@@ -16,7 +16,7 @@ def read_audio(path, cancelled=lambda:False, window=10, native=False):
         peak,run,frames,active = 0.,False,0,0
         collected = []
         need = window*rate
-        # Scan the full file for technical issues and keep the requested active opening.
+        # Only indexing needs a full technical scan. Queries keep a bounded active opening.
         for block in f.blocks(blocksize=max(4096,262144//ch),dtype="float32",always_2d=True):
             if cancelled(): raise InterruptedError
             if not np.isfinite(block).all(): raise ValueError("音频含有非有限数值")
@@ -37,6 +37,7 @@ def read_audio(path, cancelled=lambda:False, window=10, native=False):
                     mono = x[:,np.argmax(absolute[start:start+need].max(axis=0))].copy()
                 collected.append(mono)
                 need -= len(x)
+            if reference and (not need or (not collected and frames>=30*rate)): break
         if not frames: raise ValueError("空文件")
         dbfs = max(-144.,20*math.log10(max(peak,1e-8)))
         flags=[]
@@ -45,7 +46,7 @@ def read_audio(path, cancelled=lambda:False, window=10, native=False):
         elif dbfs < -40: flags.append("电平低")
         if active/frames < 0.005 and frames>rate and dbfs>=-75: flags.append("静音段长")
         if rate < 32000: flags.append("低采样率")
-        meta = (frames/rate,rate,ch,encoding,dbfs," · ".join(flags))
+        meta = ((len(f) if reference else frames)/rate,rate,ch,encoding,dbfs," · ".join(flags))
         if not collected or dbfs < -75: return meta,None
         x = np.concatenate(collected)
         if rate!=48000: x=soxr.resample(x,rate,48000)

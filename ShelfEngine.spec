@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_dynamic_libs
 
-binaries = []
+binaries = [('native_stretch/preview.dll', 'native_stretch')]
 binaries += collect_dynamic_libs('onnxruntime')
 
 
@@ -9,7 +9,7 @@ a = Analysis(
     ['engine.py'],
     pathex=[],
     binaries=binaries,
-    datas=[],
+    datas=[('native_stretch/LICENSES.txt', 'native_stretch')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

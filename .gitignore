@@ -31,3 +31,17 @@ desktop/drop-test/
 *.db-shm
 *.log
 .env
+
+# Local native builds and test results
+native_stretch/*.dll
+desktop/*-check.txt
+desktop/*Failure.png
+*.sqlite*
+*.wav
+*.flac
+*.rpp
+*.flp
+*.onnx
+*.safetensors
+*.pt
+*.pth

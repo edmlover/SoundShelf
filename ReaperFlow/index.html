@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'">
+<title>ReaperFlow · 流程预演</title><link rel="stylesheet" href="flow.css"></head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 7v21h11V7h11v21"/><circle cx="7" cy="7" r="3"/><circle cx="29" cy="28" r="3"/></svg>ReaperFlow <small>0.1</small></div>
+  <div class="tools"><button id="load">打开流程</button><button id="save">保存 JSON</button><button class="primary" id="lua">导出预演 Lua ↓</button></div>
+</header>
+<main>
+<div class="intro"><div><div class="eyebrow">REAPER　/　ITEMS</div><h1>区域命名预演</h1></div><button id="restore">恢复默认参数</button></div>
+<div class="workspace">
+  <section id="steps">
+   <div class="panelhead"><b>执行顺序</b><small>从上往下</small></div>
+   <button data-step="0"><i>01</i><span>读取选中条目<small id="sourceKind"></small></span></button>
+   <button data-step="1" class="active"><i>02</i><span>筛选条目<small id="rule"></small></span></button>
+   <button data-step="2"><i>03</i><span>调整区域边界<small id="window"></small></span></button>
+   <button data-step="3"><i>04</i><span>生成区域名称<small id="pattern"></small></span></button>
+   <div class="note">点击步骤修改参数。导出的脚本只读取 REAPER 当前选区，结果在控制台显示。</div>
+  </section>
+  <section id="settings">
+    <div class="panelhead"><b>步骤参数</b><small id="stepNumber">02 / 04</small></div>
+    <div data-pane="0" hidden><h2>读取选中条目</h2>
+      <p>本地预演可以使用示例，或读取 SoundShelf 3.1 导出的 manifest.json。归档没有轨道位置，会按文件顺序接排。</p>
+      <button class="accent" id="manifest">导入素材清单</button> <button id="demo">使用示例</button>
+      <p>在 REAPER 中运行动作时，脚本按选中条目的实际开始和结束位置计算。</p></div>
+    <div data-pane="1"><h2>筛选条目</h2>
+      <label>Take 名称包含<input id="contains" maxlength="64" placeholder="留空匹配全部"></label>
+      <label>最短时长（毫秒）<input type="number" min="0" max="3600000" id="minimum"></label>
+      <label class="toggle"><input type="checkbox" id="skipMute">忽略已静音的条目</label>
+      <p>匹配区分大小写。没有活动 Take 或缺少时长的条目将跳过。</p></div>
+    <div data-pane="2" hidden><h2>调整区域边界</h2>
+      <label>向前延长（毫秒）<input type="number" id="before" min="0" max="60000"></label>
+      <label>向后延长（毫秒）<input type="number" id="after" min="0" max="60000"></label>
+      <p>起点最低为 0 秒。保留重叠区域，按条目起点排序。</p></div>
+    <div data-pane="3" hidden><h2>生成区域名称</h2>
+      <label>名称前缀<input id="prefix" maxlength="40"></label>
+      <label>起始编号<input type="number" id="start" min="0" max="999999"></label>
+      <label class="toggle"><input type="checkbox" id="sourceName">保留原始 Take 名称</label>
+      <p>编号最少三位，自动去掉扩展名并替换文件名禁用字符。</p></div>
+  </section>
+  <section id="result">
+    <div class="panelhead"><b>结果预览</b><small class="tag">只读</small></div>
+    <div class="metrics"><strong id="matches"></strong><span id="skipped"></span></div>
+    <div class="sub"><span id="inputName"></span><button id="import">切换数据源</button></div>
+    <div class="tablebox"><table><thead><tr><th>区域名称 / 原名</th><th>起止时间（秒）</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</div>
+<footer><span id="message" role="status">编辑后即时预演。保存 JSON 可在下次继续。</span><b>LOCAL　·　OFFLINE</b></footer>
+<input hidden id="openFile" type="file" accept=".json"></main>
+<script src="core.js"></script><script src="editor.js"></script></body></html>

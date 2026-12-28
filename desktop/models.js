@@ -163,8 +163,9 @@ class ModelLibrary {
     return this.info()
   }
 
-  async parameters(task, check) {
-    const { model, device } = this.entries
+  async parameters(task, check, model=this.entries.model) {
+    if (model!=='clap' && !Object.hasOwn(files,model)) throw Error('未知模型')
+    const { device } = this.entries
     const clean = { ...task, model, device, python: null, modelPath: null, gpu: false }
     if (model === 'clap') return { ...clean, device: 'cpu' }
     const item = this.locate(model)

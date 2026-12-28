@@ -1,0 +1,27 @@
+dialog.depDialog{width:min(660px,95vw)}
+#flImport,#depControls button,#depBack,#depStop{background:var(--hover);color:var(--ink);font-size:12px}
+#flImport,#depControls #depSave,#depControls #depResolve{color:var(--accent);background:var(--select)}
+#depView{display:flex;flex-direction:column;min-height:0;gap:12px}
+#depList{max-height:48vh;min-height:0;overflow:auto}
+#depList:empty{display:none}
+#depList article{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 2px;border-top:1px solid var(--line)}
+#depList article>div,#depBusy{display:flex;align-items:center;gap:8px}
+#depList b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#depList small{color:var(--accent);font-size:11px}
+#depList small.depGood{color:#268269}
+.dark #depList small.depGood{color:#8dd5bc}
+#depList span{font-size:11px;overflow-wrap:anywhere;color:var(--muted);user-select:text}
+#depList span:empty{display:none}
+@media(min-width:670px){#depList select+span{display:none}}
+#depList select option{background:var(--paper);color:var(--ink)}
+#depList select{font-size:12px;min-width:0}
+#depControls,.projectDialog .designTools{flex-wrap:wrap}
+#depBusy progress{accent-color:var(--accent);min-width:0;flex:1}
+#depBusy span{font-size:12px}
+#depNotice{user-select:text}
+@media(max-width:530px){
+ #depView{flex:none;gap:8px}
+ #depList{max-height:35vh}
+ #depControls button{font-size:11px;padding-inline:6px}
+ #depList article>div{flex-wrap:wrap}
+}

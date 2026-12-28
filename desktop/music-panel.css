@@ -1,0 +1,54 @@
+dialog.musicDialog{
+ width:min(565px,95vw);max-width:96vw;max-height:94vh;padding:18px 21px;
+ --accent:#ac3e20;--muted:#61636c;--danger:#ad332e
+}
+.dark dialog.musicDialog{--accent:#ffa687;--muted:#b1b5c1;--danger:#ffa3a4}
+.musicDialog .dialogHead{margin-bottom:11px}
+.musicDialog #content{max-height:none;overflow:visible}
+#musicPanel{display:flex;flex-direction:column;max-height:calc(94vh - 86px);min-width:0}
+#musicPanel :is(.musicSource,.musicEditor,.musicCaption,.musicActions,#musicProgress){display:flex;align-items:center;gap:7px;min-width:0}
+#musicPanel :is(.musicSource,.musicActions,#musicProgress){justify-content:space-between;flex:none}
+#musicPanel button{font-size:12px;padding:0 9px;flex:none}
+#musicPanel button:enabled:hover{background:var(--hover)}
+#musicPanel .musicSource{padding-bottom:11px}
+#musicPanel .musicSource strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;user-select:text}
+#musicPanel #musicRun{background:var(--select);color:var(--accent);font-weight:650}
+#musicPanel #musicRun:enabled:hover{box-shadow:inset 0 0 0 1px currentColor}
+#musicPanel .musicFields{min-height:0;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line)}
+#musicPanel .musicField{display:grid;grid-template-columns:minmax(0,1fr) minmax(196px,45%);gap:11px;align-items:center;padding:13px 0}
+#musicPanel .musicField+.musicField{border-top:1px solid var(--line)}
+#musicPanel .musicCaption{flex-wrap:wrap;row-gap:4px}
+#content #musicPanel label{font-size:13px;font-weight:650;color:var(--ink);margin:0;cursor:pointer}
+#musicPanel .musicManual{font-size:11px;padding:1px 5px;background:var(--select);color:var(--accent);border-radius:4px}
+#musicPanel .musicEstimate{flex-basis:100%;font-variant-numeric:tabular-nums}
+#musicPanel .musicEditor{gap:5px}
+#content #musicPanel :is(select,input){min-width:0;width:auto;flex:1;height:34px;padding:0 8px;background:var(--paper);border-color:var(--line);font-size:13px}
+#content #musicPanel #musicBpm{font:15px Plex}
+#content #musicPanel #musicBpm[aria-invalid=true]{border-color:var(--danger)}
+#musicPanel .musicEditor button{width:30px;height:32px;padding:0;color:var(--muted)}
+#musicPanel .musicEditor button:enabled{color:var(--ink)}
+#musicPanel :is(#musicHalf,#musicDouble){font:13px Plex;border:1px solid var(--line)}
+#musicEvidence{background:var(--paper);border-radius:8px;padding:11px 13px;margin-bottom:12px}
+#musicEvidence strong{font-size:12px;font-weight:650}
+#content #musicEvidence p:not(:empty){color:var(--muted);font-size:12px;line-height:1.6;margin-top:4px;user-select:text}
+#musicProgress{padding-block:9px;min-height:36px}
+#musicStatus{font-size:11px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere;max-height:4.65em;overflow:auto}
+#musicStatus.failed{color:var(--danger)}
+#musicPanel #musicReset{color:var(--muted);padding:0 4px}
+#musicPanel #musicSave{background:#ff8056;color:#201a18;padding-inline:15px;font-weight:650}
+#musicPanel #musicSave:enabled:hover{background:#ff976f}
+@media(max-width:505px){
+ dialog.musicDialog{padding:11px}
+ .musicDialog .dialogHead{margin-bottom:6px}
+ #musicPanel{max-height:calc(94vh - 66px)}
+ #musicPanel .musicSource{padding-bottom:8px}
+ #musicPanel .musicSource strong{font-size:12px}
+ #musicPanel #musicRun{font-size:11px;gap:4px;padding-inline:7px}
+ #musicPanel .musicField{grid-template-columns:minmax(0,1fr);gap:6px;padding:9px 0}
+ #musicPanel .musicCaption{column-gap:5px}
+ #musicPanel .musicEstimate{flex-basis:auto;margin-left:auto}
+ #musicPanel .musicManual{font-size:10px;padding-inline:3px}
+ #musicPanel #musicSave{padding-inline:9px}
+ #musicEvidence{padding:9px;margin-bottom:9px}
+ #musicProgress{padding-block:6px}
+}

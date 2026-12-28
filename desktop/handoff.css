@@ -1,0 +1,19 @@
+.resultHeading{display:flex;align-items:center;gap:14px;min-width:0}
+#total{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#carryResults,#locateCurrent,#scope.linked button{
+  gap:5px;padding:0 8px;height:24px;font-size:11px;border-radius:6px;font-weight:600;flex:none
+}
+#carryResults{background:var(--select);color:var(--accent)}
+#carryResults svg,#locateCurrent svg,#leaveHandoff svg{height:14px;width:14px}
+#carryResults:hover,#scope.linked button:hover{color:var(--ink);background:var(--hover)}
+#scope.linked{gap:7px;min-height:32px;flex:none}
+#scope.linked span{flex:1;min-width:0}
+.production #scope.linked{margin-bottom:4px}
+.production .trackinfo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.production #details{grid-column:1/-1}
+.production #locateCurrent{grid-column:2;grid-row:1;color:#dddde4;height:21px;padding:0 5px;margin-left:5px}
+.production #locateCurrent:hover{color:var(--accent)}
+@media(max-height:510px){
+ .production #scope.linked{min-height:25px;margin-bottom:1px}
+ .production #scope.linked button{height:22px}
+}

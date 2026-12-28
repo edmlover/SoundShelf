@@ -148,7 +148,7 @@ async function openModels(back = null) {
     warmingModel = modelState.model
     drawModels()
     modelNotice('正在预热 ' + modelLabel(warmingModel) + '，可以继续浏览素材。')
-    try { await call('modelWarm', {threads:opt.threads}) }
+    try { await call('modelWarm', {threads:modelThreads()}) }
     catch (error) { finishModelWarm({state:'failed',error:error.message.replace(/^.*?Error:\s*/,'')}) }
   })
   if (back) button('modelsBack', () => modelReturn?.())
@@ -180,7 +180,7 @@ let planSequence = 0
 async function estimateContext(paths, target) {
   target.textContent = modelLabel(modelState.model) + ' · 正在估算…'
   try {
-    const estimate = await call('estimate', {type:'analyze',paths,profile:currentProfile(),threads:opt.threads})
+    const estimate = await call('estimate', {type:'analyze',paths,profile:currentProfile(),threads:modelThreads()})
     if (target.isConnected) {
       target.textContent = modelLabel(estimate.model) + ' · 约 ' + estimateRange(estimate)
         + (estimate.startup ? ' · 首次另约 ' + durationLabel(estimate.startup) : '')
@@ -196,7 +196,7 @@ async function previewAnalysis(params, label, confirmLabel = '') {
   const seq = ++planSequence
   area.innerHTML = '<strong>' + esc(label) + '</strong><span>正在估算…</span>'
   try {
-    const estimate = await call('estimate', { ...params, type:'analyze', threads:opt.threads, profile:opt.profile, caution:opt.caution })
+    const estimate = await call('estimate', { ...params, type:'analyze', threads:modelThreads(), profile:opt.profile, caution:opt.caution })
     if (!area.isConnected || seq !== planSequence) return
     if (!estimate.total) {
       area.innerHTML = '<strong>' + esc(label) + '</strong><span>范围内没有待分析声音</span>'
